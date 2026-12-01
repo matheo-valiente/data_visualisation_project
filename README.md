@@ -5,6 +5,7 @@ Stack Overflow Developer Survey 2026 (and 2025 for some comparisons).
 
 - **Theme:** salaries
 - **Sponsor:** the Apec (French association for the employment of executives)
+- **App online:** https://salaries-dev-france.streamlit.app/
 - **Message of the main dashboard:** developers in France earn less than in the rest of the EU,
   at every experience level, and the gap did not close between 2025 and 2026.
   The message is computed from the data by the app.
