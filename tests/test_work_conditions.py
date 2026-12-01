@@ -59,6 +59,16 @@ def test_evolution_of_choice():
     assert table.loc["Remote", "change_points"] == 25
     assert not table.loc["Remote", "reliable"]                # 4 answers only
 
+def test_evolution_of_choice_when_nobody_answered_one_year():
+    # Nobody answered in 2025 (for example with very narrow filters): no crash,
+    # n = 0, share 0% in 2025, and the rows are marked as not reliable
+    old = pd.Series([None, None])
+    new = pd.Series(["Remote", "In-person"])
+    table = wc.evolution_of_choice(old, new, 2025, 2026, ["In-person", "Remote"]).set_index("answer")
+    assert (table["n_2025"] == 0).all()
+    assert (table["percent_2025"] == 0).all()
+    assert table.loc["Remote", "percent_2026"] == 50
+    assert not table["reliable"].any()
 
 def test_premium_table_keeps_its_columns_when_empty():
     # The reference answer is missing: the table is empty but still has its columns
