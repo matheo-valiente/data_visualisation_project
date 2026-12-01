@@ -148,7 +148,13 @@ def lines_compare(table, x, value="median", group_colors=None, value_label="Medi
             hovertemplate=(f"<b>{group}</b> · %{{x}}<br>{value_label}: %{{y:,.0f}} €"
                            "<br>n = %{customdata[0]:,}<extra></extra>"),
         ))
-    fig.update_xaxes(title=None, type="category")
+    if hasattr(table[x], "cat"):
+        order = [str(c) for c in table[x].cat.categories]
+    else:
+        order = list(dict.fromkeys(table[x].astype(str)))
+    present = set(table[x].astype(str))
+    fig.update_xaxes(title=None, type="category", categoryorder="array",
+                     categoryarray=[c for c in order if c in present])
     fig.update_yaxes(title=f"{value_label} (€ per year)", rangemode="tozero")
     fig.update_layout(hovermode="x unified")
     return apply_style(fig)
