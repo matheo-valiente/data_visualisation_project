@@ -1,4 +1,4 @@
-# Technical architecture
+﻿# Technical architecture
 
 This document explains how the app is built: the features, the files and functions
 behind each of them, the flow of the data from the raw file to the screen, and what
@@ -37,6 +37,8 @@ gives the result to a function of `src/charts.py`, and displays it with `ui.show
 | `views/axis_*.py` | One deeper analysis axis per member | — |
 | `views/axis_4_skills.py` | Axis 4: technologies and AI linked to salaries (6 tabs) | uses `median_by_answer`, `compare_shares`, `evolution_of_shares`, `bars_compare`, `filters_row` |
 | `views/axis_2_experience.py` | Axis 2: salaries by experience, gap at every stage (4 tabs) | uses `compare_groups`, `gap_by_group`, `salary_growth`, `evolution`, `lines_compare`, `bars_gap`, `dumbbell_years` |
+| `src/work_conditions.py` | Axis 5 logic (no Streamlit): premium of a category over a reference, small categories, evolution of a single-choice question | `premium_table`, `only_reliable_categories`, `share_of`, `evolution_of_choice` |
+| `views/axis_5_work_conditions.py` | Axis 5: company size, remote work, status, sector, 2025 → 2026 (5 tabs) | uses `compare_groups`, `compare_shares`, `bars_compare`, `dumbbell_years`, `filters_row`, `work_conditions.*` |
 | `data/countries.csv` | Reference table made by the group: ISO3 code and continent of each country | — |
 
 ## 3. Features
@@ -138,3 +140,21 @@ could give old results. After a change in `src/`, restart the app (or press `C` 
 - `axis-1` … `axis-5`: one branch per axis, one member each, merged into `main` when ready.
 - Before a merge: `python -m pytest` must pass and the app must start.
   The tests also run on GitHub at each push (tab *Actions*).
+
+## 4 quinquies. Axis 5 - Work conditions
+
+Page `views/axis_5_work_conditions.py`, logic in `src/work_conditions.py` (new file: it does not touch the shared files).
+
+| Tab | Question | Functions |
+|---|---|---|
+| Company size | Does pay rise with the size of the company? | `analysis.compare_groups`, `work_conditions.premium_table`, `charts.bars_compare` |
+| Remote work | Do remote developers earn more? How do people work? | `work_conditions.premium_table`, `analysis.compare_shares`, `charts.bars_compare` |
+| Status | Employed or freelancer, contributor or manager (2026 only) | `work_conditions.premium_table`, `charts.bars_compare` |
+| Sector | Which sectors pay more (2026 only)? | `analysis.compare_groups`, `charts.bars_compare` |
+| 2025 -> 2026 | How did work settings and company sizes of the French respondents change? | `work_conditions.evolution_of_choice`, `charts.dumbbell_years` |
+
+Filters (kept in `st.session_state` by `filters_row`): experience level, role family.
+Salaries use the respondents with a clean salary (`ui.load_paid`); shares use everybody who answered the
+question (`ui.load_survey`): the population is written under each chart. Categories with fewer than 30
+respondents are drawn lighter or hidden. Sector and manager role exist in 2026 only: no comparison with 2025.
+Exploration: `notebooks/axis_5_work_conditions.ipynb`.
