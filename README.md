@@ -73,7 +73,7 @@ docs/               architecture, data cleaning, harmonisation
 | 2. Experience | How do salaries grow with experience, and is the gap the same at every stage? | `axis-2` | Simonwaa |
 | 3. Roles | Which jobs pay best in France, compared with the rest of Europe? | `axis-3` | Pierre Prout |
 | 4. Skills and AI | Which technologies and AI practices are linked to higher salaries? | `axis-4` | matheo-valiente |
-| 5. Work conditions | Do company size, sector, remote work and freelancing change the pay? | `axis-5` | ArthurSoupiron |
+| 5. Work conditions | Do company size, sector, remote work and freelancing change the pay? | `axis-5` | Augustin |
 
 ## Work as a group
 
@@ -130,7 +130,7 @@ python -m pytest
   experience (correlation, not causation); Rust is the most wanted language (41% want it, 23% use it).
 
 **Quality**
-- 26 automatic tests (`tests/`), run by GitHub Actions at each push.
+- 45 automatic tests (`tests/`), run by GitHub Actions at each push.
 - The app was tested from a fresh clone of GitHub, and on every page with every comparison group.
 - Documentation: `docs/ARCHITECTURE.md`, `docs/DATA.md`, `docs/HARMONISATION.md`.
 
