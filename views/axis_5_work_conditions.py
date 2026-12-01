@@ -163,7 +163,21 @@ with tabs[2]:
         order = ["Individual contributor", "Senior individual contributor",
                  "Manager and contributor", "People manager"]
         by_role = salary_by("ICorPM", order)
-        st.subheader("Individual contributor or manager")
+                # Title: pay gap of the managers over the individual contributors. We take the
+        # "People manager" answer if it has enough salaries in both groups, else the
+        # "Manager and contributor" answer (managers who still code).
+        premium = wc.premium_table(by_role, "ICorPM", "Individual contributor")
+        manager_names = {"People manager": "People managers",
+                         "Manager and contributor": "Managers who still code"}
+        title = "Individual contributor or manager"
+        for answer, name in manager_names.items():
+            managers = premium[(premium["ICorPM"] == answer) & premium["reliable"]]
+            if len(managers) == 2:
+                values = managers.set_index("group")["premium_percent"]
+                title = (f"{name}: {values[FOCUS_COUNTRY]:+.0f}% vs individual contributors in "
+                         f"{FOCUS_COUNTRY}, {values[other]:+.0f}% in {other_text}")
+                break
+        st.subheader(title)
         if by_role.empty:
             st.info("Not enough salaries with these filters.")
         else:
