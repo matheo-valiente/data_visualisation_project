@@ -155,7 +155,7 @@ with tabs[2]:
                     f"Detailed-role results are exploratory. Read medians cautiously below "
                     f"{MIN_RESPONDENTS} respondents; bars are faded when the group is small."
                 ),
-                key="roles_selected_role",
+                key="roles_selected_role_chart",
             )
 
 # The 2025/2026 comparison uses the harmonised RoleGroup and French respondents.

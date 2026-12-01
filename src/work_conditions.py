@@ -50,7 +50,8 @@ def premium_table(by_category, category, reference):
                 "premium_percent": analysis.gap_percent(row["median"], base["median"]),
                 "reliable": bool(row["reliable"] and base["reliable"]),
             })
-    return pd.DataFrame(rows)
+    # Same columns even when there is no row, so the pages can always filter on them
+    return pd.DataFrame(rows, columns=["group", category, "n", "median", "premium_percent", "reliable"])
 
 
 def share_of(df, column, answer):

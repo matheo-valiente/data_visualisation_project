@@ -58,3 +58,10 @@ def test_evolution_of_choice():
     assert table.loc["Remote", "percent_2026"] == 75
     assert table.loc["Remote", "change_points"] == 25
     assert not table.loc["Remote", "reliable"]                # 4 answers only
+
+
+def test_premium_table_keeps_its_columns_when_empty():
+    # The reference answer is missing: the table is empty but still has its columns
+    premium = wc.premium_table(make_by_setting(), "WorkSetting", "Not an answer")
+    assert premium.empty
+    assert {"WorkSetting", "reliable"} <= set(premium.columns)

@@ -132,3 +132,18 @@ def test_salary_growth_uses_levels_reliable_in_every_group():
 def test_salary_growth_is_empty_without_two_reliable_levels():
     table = make_levels().assign(reliable=False)
     assert analysis.salary_growth(table, "Level").empty
+
+
+def test_gap_by_group_keeps_its_columns_when_empty():
+    # No common level between the two groups: the table is empty but still has its columns
+    gaps = analysis.gap_by_group(make_levels(), "Level", "A", "C")
+    assert gaps.empty
+    assert "reliable" in gaps.columns
+
+
+def test_salary_growth_ignores_a_level_missing_in_one_group():
+    # "junior" exists only in group B: the growth must start at "mid" for both groups
+    table = make_levels().assign(reliable=True).iloc[1:]
+    growth = analysis.salary_growth(table, "Level")
+    assert len(growth) == 2
+    assert (growth["start"] == "mid").all()

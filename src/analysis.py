@@ -197,8 +197,11 @@ def levels_reliable_everywhere(table, category):
     Categories (for example experience levels) that are reliable in every group of
     a table made by compare_groups, in the order of the table.
     """
-    reliable = table.groupby(category, observed=True, sort=False)["reliable"].all()
-    return [level for level, ok in reliable.items() if ok]
+    n_groups = table["group"].nunique()
+    by_level = table.groupby(category, observed=True, sort=False)["reliable"]
+    # A level counts only if it is present AND reliable in every group
+    ok = by_level.all() & (by_level.size() == n_groups)
+    return [level for level, is_ok in ok.items() if is_ok]
 
 
 def gap_by_group(table, category, focus, other):
@@ -224,7 +227,10 @@ def gap_by_group(table, category, focus, other):
             "gap_percent": gap_percent(mine["median"], theirs["median"]),
             "reliable": bool(mine["reliable"] and theirs["reliable"]),
         })
-    return pd.DataFrame(rows)
+    # Same columns even when there is no row, so the pages can always filter on them
+    columns = [category, f"n_{focus}", f"median_{focus}", f"n_{other}", f"median_{other}",
+               "n", "gap_percent", "reliable"]
+    return pd.DataFrame(rows, columns=columns)
 
 
 def salary_growth(table, category):
