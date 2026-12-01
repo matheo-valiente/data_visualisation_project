@@ -190,3 +190,65 @@ def median_by_answer(df, column, value="SalaryEUR", min_n=MIN_RESPONDENTS):
     data = df[[column, value]].dropna()
     data = data.assign(answer=data[column].str.split(";")).explode("answer")
     return median_by_group(data, "answer", value, min_n)
+
+
+def levels_reliable_everywhere(table, category):
+    """
+    Categories (for example experience levels) that are reliable in every group of
+    a table made by compare_groups, in the order of the table.
+    """
+    reliable = table.groupby(category, observed=True, sort=False)["reliable"].all()
+    return [level for level, ok in reliable.items() if ok]
+
+
+def gap_by_group(table, category, focus, other):
+    """
+    Gap in % between two groups of a table made by compare_groups, for each category.
+    Example: gap between France and the rest of the EU at each experience level.
+    One row per category: n and median of both groups, gap_percent, reliable
+    (True if both groups have enough respondents).
+    """
+    focus_rows = table[table["group"] == focus].set_index(category)
+    other_rows = table[table["group"] == other].set_index(category)
+    levels = [level for level in focus_rows.index if level in other_rows.index]
+    rows = []
+    for level in levels:
+        mine, theirs = focus_rows.loc[level], other_rows.loc[level]
+        rows.append({
+            category: level,
+            f"n_{focus}": int(mine["n"]),
+            f"median_{focus}": mine["median"],
+            f"n_{other}": int(theirs["n"]),
+            f"median_{other}": theirs["median"],
+            "n": int(min(mine["n"], theirs["n"])),
+            "gap_percent": gap_percent(mine["median"], theirs["median"]),
+            "reliable": bool(mine["reliable"] and theirs["reliable"]),
+        })
+    return pd.DataFrame(rows)
+
+
+def salary_growth(table, category):
+    """
+    How much the median salary grows along an ordered category (for example the
+    experience level), for each group of a table made by compare_groups.
+    The start and the end are the first and the last levels that are reliable in
+    every group, so all the groups are compared on the same levels.
+    Returns one row per group: start, end, median_start, median_end, multiple
+    (median_end / median_start), or an empty table if fewer than 2 levels are reliable.
+    """
+    levels = levels_reliable_everywhere(table, category)
+    if len(levels) < 2:
+        return pd.DataFrame(columns=["group", "start", "end", "median_start", "median_end", "multiple"])
+    start, end = levels[0], levels[-1]
+    rows = []
+    for group, data in table.groupby("group", sort=False):
+        data = data.set_index(category)
+        rows.append({
+            "group": group,
+            "start": start,
+            "end": end,
+            "median_start": data.loc[start, "median"],
+            "median_end": data.loc[end, "median"],
+            "multiple": data.loc[end, "median"] / data.loc[start, "median"],
+        })
+    return pd.DataFrame(rows)
