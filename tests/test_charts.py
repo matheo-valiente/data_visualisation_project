@@ -21,3 +21,11 @@ def test_bar_ranking_highlights_france():
     fig = charts.bar_ranking(table, "Country")
     colors = dict(zip(fig.data[0].y, fig.data[0].marker.color))
     assert colors["France"] != colors["Spain"]
+
+
+def test_bars_gap_writes_the_gap_and_lightens_small_groups():
+    table = pd.DataFrame({"Level": ["junior", "senior"], "gap_percent": [-20.0, 5.0],
+                          "n": [100, 10], "reliable": [True, False]})
+    fig = charts.bars_gap(table, "Level")
+    assert list(fig.data[0].text) == ["-20%", "+5%"]
+    assert list(fig.data[0].marker.opacity) == [1, 0.4]
