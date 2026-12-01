@@ -1,4 +1,4 @@
-# Technical architecture
+﻿# Technical architecture
 
 This document explains how the app is built: the features, the files and functions
 behind each of them, the flow of the data from the raw file to the screen, and what
@@ -36,6 +36,8 @@ gives the result to a function of `src/charts.py`, and displays it with `ui.show
 | `views/methodology.py` | Methodology page (shows `docs/DATA.md` and `docs/HARMONISATION.md`, and the size of the population) | — |
 | `views/axis_*.py` | One deeper analysis axis per member | — |
 | `views/axis_4_skills.py` | Axis 4: technologies and AI linked to salaries (6 tabs) | uses `median_by_answer`, `compare_shares`, `evolution_of_shares`, `bars_compare`, `filters_row` |
+| `src/geography.py` | Axis 1 logic (no Streamlit): tables by country and continent, rank, box plot | `country_table`, `keep_continents`, `rank_of`, `continent_table`, `quartile_table`, `box_salaries` |
+| `views/axis_1_geography.py` | Axis 1: where France stands among countries and continents (4 tabs) | uses `geography.*`, `choropleth`, `bar_ranking`, `dumbbell_years`, `evolution`, `filters_row` |
 | `data/countries.csv` | Reference table made by the group: ISO3 code and continent of each country | — |
 
 ## 3. Features
@@ -124,3 +126,19 @@ could give old results. After a change in `src/`, restart the app (or press `C` 
 - `axis-1` … `axis-5`: one branch per axis, one member each, merged into `main` when ready.
 - Before a merge: `python -m pytest` must pass and the app must start.
   The tests also run on GitHub at each push (tab *Actions*).
+
+## 4 ter. Axis 1 - Geography
+
+Page `views/axis_1_geography.py`, logic in `src/geography.py` (new file: it does not touch the shared files).
+
+| Tab | Question | Functions |
+|---|---|---|
+| Map | Where does France rank, country by country? | `geography.country_table`, `geography.rank_of`, `charts.choropleth` |
+| Ranking | Countries and continents sorted by median salary | `geography.keep_continents`, `charts.bar_ranking`, `geography.continent_table` |
+| Distribution | France vs the comparison group: the whole range, not only the median | `geography.quartile_table`, `geography.box_salaries` |
+| 2025 -> 2026 | How did each country change? | `analysis.evolution(..., "Country")`, `charts.dumbbell_years` |
+
+Filters (kept in `st.session_state` by `filters_row`): continent, role family, employment.
+The continent filter only chooses which countries are shown; France always stays, so the
+population of France and the comparison group do not change when a continent is chosen.
+Only countries with at least 30 respondents (`MIN_RESPONDENTS`) are drawn.
