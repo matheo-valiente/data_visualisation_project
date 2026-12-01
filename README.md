@@ -171,6 +171,22 @@ python -m pytest
   in France. Every reliable family earns less than in the rest of the EU: -3% for managers, -5% for
   architects, -19% for developers (most of the respondents), -29% for infrastructure and security.
   In France, infrastructure and security salaries dropped by 20% since 2025.
+  
+  **Axis 5 - Work conditions** (branch `axis-5`, merged into `main`)
+- Exploration: `notebooks/axis_5_work_conditions.ipynb`. Logic: `src/work_conditions.py`.
+- 5 views: median salary by company size, remote work (salary and how people work),
+  status (employed / freelancer, individual contributor / manager), sector,
+  and 2025 → 2026 for the work setting and the company size of the French respondents.
+- Filters of the axis: experience level, role family.
+- Findings (France vs rest of the EU, 2026, 504 salaries in France and 3,922 in the rest of the EU):
+  from small companies (1-19) to 10,000+ employees, the median salary rises by +11% in France
+  against +32% in the rest of the EU. Fully remote developers earn +54% more than in-person ones
+  in France (+44% in the rest of the EU), and freelancers +30% more than employees (+15%).
+  Managers who still code earn +32% more than individual contributors (+27%).
+  Only 3 sectors have at least 30 salaries in France: software development pays more (58k €)
+  than IT services & consulting (47k €). From 2025 to 2026, the share of fully remote French
+  respondents went from 18.1% to 20.9%.
+  These are links, not causes: remote work, company size and pay all depend on experience and role.
 
 **Quality**
 - The whole app was run on every page, with several comparison groups and every filter.
