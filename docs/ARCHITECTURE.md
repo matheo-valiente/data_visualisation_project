@@ -28,14 +28,15 @@ gives the result to a function of `src/charts.py`, and displays it with `ui.show
 | `src/labels.py` | Short labels, order of the answers, 2025 → 2026 harmonisation, role families | dicts only |
 | `src/cleaning.py` | Cleaning and harmonisation of one year | `clean_survey`, `clean_salary`, `remove_outliers_by_country`, `check_clean_data` |
 | `src/population.py` | The population behind every figure | `paid_population`, `focus_country`, `comparison_group`, `describe_population` |
-| `src/analysis.py` | Statistics: small tables, no display | `salary_summary`, `median_by_group`, `compare_groups`, `evolution`, `count_multiselect`, `median_by_answer` |
-| `src/charts.py` | Plotly figures with the common style | `bar_ranking`, `bars_compare`, `lines_compare`, `dumbbell_years`, `choropleth` |
+| `src/analysis.py` | Statistics: small tables, no display | `salary_summary`, `median_by_group`, `compare_groups`, `evolution`, `count_multiselect`, `median_by_answer`, `gap_by_group`, `salary_growth` |
+| `src/charts.py` | Plotly figures with the common style | `bar_ranking`, `bars_compare`, `lines_compare`, `dumbbell_years`, `choropleth`, `bars_gap` |
 | `ui.py` | Streamlit layer shared by the pages | `load_survey`, `load_paid` (cached), `comparison_selector`, `filters_row`, `remembered_multiselect`, `show_chart`, `show_population`, `footer` |
 | `app.py` | Menu (`st.navigation`) and common sidebar | — |
 | `views/dashboard.py` | Main dashboard and message for the sponsor | — |
 | `views/methodology.py` | Methodology page (shows `docs/DATA.md` and `docs/HARMONISATION.md`, and the size of the population) | — |
 | `views/axis_*.py` | One deeper analysis axis per member | — |
 | `views/axis_4_skills.py` | Axis 4: technologies and AI linked to salaries (6 tabs) | uses `median_by_answer`, `compare_shares`, `evolution_of_shares`, `bars_compare`, `filters_row` |
+| `views/axis_2_experience.py` | Axis 2: salaries by experience, gap at every stage (4 tabs) | uses `compare_groups`, `gap_by_group`, `salary_growth`, `evolution`, `lines_compare`, `bars_gap`, `dumbbell_years` |
 | `data/countries.csv` | Reference table made by the group: ISO3 code and continent of each country | — |
 
 ## 3. Features
@@ -68,6 +69,19 @@ gives the result to a function of `src/charts.py`, and displays it with `ui.show
 
 Filters of the axis (experience, role family) and the choice of each tab are kept in
 `st.session_state` (`filters_row`, `remembered_radio`). Exploration: `notebooks/axis_4_skills_and_ai.ipynb`.
+
+## 4 bis. Axis 2 - Experience
+
+| View (tab) | Population | Logic (`src/analysis.py`) | Chart (`src/charts.py`) |
+|---|---|---|---|
+| Salary curve | Salaries, France vs comparison group, by experience level | `compare_groups`, `salary_growth` | `lines_compare` + 4 key figures |
+| Gap at every stage | Same population | `gap_by_group` | `bars_gap` |
+| Age and education | Same population, by age or diploma (answers with 30+ salaries in France) | `compare_groups`, `gap_by_group` | `bars_compare` |
+| 2025 → 2026 | France 2025 and 2026 by level; gap of each level in 2025 and 2026 | `evolution`, `gap_by_group` | `dumbbell_years` (€ and %) |
+
+Filters of the axis (role family, employment) and the choice of the tab "Age and education" are kept in
+`st.session_state` (`filters_row`, `remembered_radio`). The growth and the gaps only use the levels with
+at least 30 respondents in every group.
 
 ## 5. Data flow
 
