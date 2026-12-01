@@ -18,7 +18,7 @@ The logic is in src/work_conditions.py (no Streamlit there).
 import streamlit as st
 
 from src import analysis, charts, work_conditions as wc
-from src.config import (COLOR_COMPARE, COLOR_FOCUS, CURRENT_YEAR, FOCUS_COUNTRY,
+from src.config import (COLOR_COMPARE, COLOR_CONTEXT, COLOR_FOCUS, CURRENT_YEAR, FOCUS_COUNTRY,
                         MIN_RESPONDENTS, PREVIOUS_YEAR)
 from src.population import (apply_filters, comparison_group, describe_filters, focus_country,
                             label_in_sentence, short_label)
@@ -124,6 +124,30 @@ with tabs[1]:
                                   order=wc.WORK_SETTING_ORDER)
         show_chart(fig, by_setting, salary_population,
                    note=f"{small_note} {causal_note}", key="work_setting_salary")
+
+    # Is it only experience? Remote workers may simply be more experienced
+    st.markdown(f"**Is it only experience?** Remote and in-person workers in {FOCUS_COUNTRY}")
+    seniors = wc.senior_share_by(france, "WorkSetting", ["Remote", "In-person"]).set_index("answer")
+    if seniors["reliable"].all():
+        st.markdown(f"{seniors.loc['Remote', 'senior_percent']:.0f}% of the fully remote workers have "
+                    f"11 years of experience or more, against {seniors.loc['In-person', 'senior_percent']:.0f}% "
+                    "of the in-person workers: part of the remote premium comes from experience.")
+    by_level = analysis.compare_groups({
+        "Remote": france[france["WorkSetting"] == "Remote"],
+        "In-person": france[france["WorkSetting"] == "In-person"],
+    }, "ExperienceLevel")
+    if by_level.empty:
+        st.info("Not enough salaries with these filters.")
+    else:
+        fig = charts.lines_compare(by_level, "ExperienceLevel",
+                                   group_colors={"Remote": COLOR_FOCUS, "In-person": COLOR_CONTEXT})
+        fig.update_xaxes(title="Years of professional experience")
+        show_chart(fig, by_level,
+                   f"{WHO_PAID}, fully remote or in-person, in {FOCUS_COUNTRY} · {CURRENT_YEAR} · "
+                   f"n = {int(seniors['n'].sum()):,}{filter_suffix}",
+                   note=(f"Empty markers: fewer than {MIN_RESPONDENTS} respondents: the gap at each "
+                         "level is a trend to read with care, not a precise figure."),
+                   key="work_setting_experience")
 
     st.markdown("**How do people work?**")
     shares = analysis.compare_shares({FOCUS_COUNTRY: france_all, other: others_all},
