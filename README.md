@@ -142,6 +142,7 @@ python -m pytest
 ### Monday 1 December 2026 - axis 2
 
 **Axis 2 - Experience** (branch `axis-2`)
+- Exploration: `notebooks/axis_2_experience.ipynb`.
 - 4 views: salary curve by experience level, gap with the comparison group at every level,
   salary by age and by diploma, and 2025 → 2026 by experience level (salaries in France and gap of each level).
 - Filters of the axis: role family, employed / freelancer.
