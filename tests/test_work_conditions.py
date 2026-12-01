@@ -75,3 +75,17 @@ def test_premium_table_keeps_its_columns_when_empty():
     premium = wc.premium_table(make_by_setting(), "WorkSetting", "Not an answer")
     assert premium.empty
     assert {"WorkSetting", "reliable"} <= set(premium.columns)
+
+
+def test_senior_share_by():
+    df = pd.DataFrame({
+        "WorkSetting": ["Remote", "Remote", "Remote", "Remote", "In-person", "In-person"],
+        "ExperienceLevel": ["20+ years", "11-20 years", "3-5 years", None, "0-2 years", "11-20 years"],
+    })
+    table = wc.senior_share_by(df, "WorkSetting", ["Remote", "In-person", "Free choice"]).set_index("answer")
+    assert table.loc["Remote", "n"] == 3                      # the missing level is not counted
+    assert table.loc["Remote", "senior_percent"] == 2 / 3 * 100
+    assert table.loc["In-person", "senior_percent"] == 50
+    assert table.loc["Free choice", "n"] == 0                 # nobody: no share, no crash
+    assert pd.isna(table.loc["Free choice", "senior_percent"])
+    assert not table["reliable"].any()
