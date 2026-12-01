@@ -153,6 +153,29 @@ python -m pytest
   It widened at every reliable level since 2025, the most for 3-5 years (-5% → -18%).
   Few French respondents have 0-2 years of experience (24 salaries): this level is not reliable.
 
+**Axis 1 - Geography** (branch `axis-1`, merged into `main`)
+- Exploration: `notebooks/axis_1_geography.ipynb`. Logic: `src/geography.py`.
+- 4 views: world map of the median salary, ranking of the countries, distribution of the salaries
+  (France vs the comparison group), and 2025 → 2026 by country.
+- Filters of the axis: continent, role family, employed / freelancer.
+- Findings (2026): among the 44 countries with at least 30 salaries, France ranks 22nd.
+  Median by continent: 125.7k € in North America, 68k € in Europe, 23.9k € in Asia.
+  Half of the French salaries are between 42k € and 75k €, against 48.8k € and 89k € in the rest of the EU.
+
+**Axis 3 - Roles** (branch `axis-3`)
+- Exploration: `notebooks/axis_3_roles.ipynb`. Logic: `src/roles.py`.
+- 4 views: median salary by role family, distribution by family, explorer of a detailed role,
+  and 2025 → 2026 by family in France.
+- Filters of the axis: experience level, employed / freelancer.
+- Findings (France vs rest of the EU, 2026): managers (87k €) and architects (73.5k €) are the best paid
+  in France. Every reliable family earns less than in the rest of the EU: -3% for managers, -5% for
+  architects, -19% for developers (most of the respondents), -29% for infrastructure and security.
+  In France, infrastructure and security salaries dropped by 20% since 2025.
+
+**Quality**
+- The whole app was run on every page, with several comparison groups and every filter.
+  Three crashes with small or empty groups were found and fixed (axes 2, 3 and 5), with tests.
+
 ## Rigour
 
 - Every figure states its population: who, which year, how many respondents.
