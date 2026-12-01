@@ -39,6 +39,8 @@ gives the result to a function of `src/charts.py`, and displays it with `ui.show
 | `src/geography.py` | Axis 1 logic (no Streamlit): tables by country and continent, rank, box plot | `country_table`, `keep_continents`, `rank_of`, `continent_table`, `quartile_table`, `box_salaries` |
 | `views/axis_1_geography.py` | Axis 1: where France stands among countries and continents (4 tabs) | uses `geography.*`, `choropleth`, `bar_ranking`, `dumbbell_years`, `evolution`, `filters_row` |
 | `views/axis_2_experience.py` | Axis 2: salaries by experience, gap at every stage (4 tabs) | uses `compare_groups`, `gap_by_group`, `salary_growth`, `evolution`, `lines_compare`, `bars_gap`, `dumbbell_years` |
+| `src/roles.py` | Axis 3 logic (no Streamlit): role summaries, reliable groups, role ranking, salary boxes | `role_table`, `keep_reliable`, `top_roles`, `distribution_table`, `compare_roles`, `salary_boxes_by_family` |
+| `views/axis_3_roles.py` | Axis 3: salaries by role family, distribution, detailed role explorer and French salary evolution (4 tabs) | uses `roles.*`, `compare_groups`, `gap_by_group`, `evolution`, `bars_compare`, `bars_gap`, `dumbbell_years`, `filters_row` |
 | `src/work_conditions.py` | Axis 5 logic (no Streamlit): premium of a category over a reference, small categories, evolution of a single-choice question | `premium_table`, `only_reliable_categories`, `share_of`, `evolution_of_choice` |
 | `views/axis_5_work_conditions.py` | Axis 5: company size, remote work, status, sector, 2025 → 2026 (5 tabs) | uses `compare_groups`, `compare_shares`, `bars_compare`, `dumbbell_years`, `filters_row`, `work_conditions.*` |
 | `data/countries.csv` | Reference table made by the group: ISO3 code and continent of each country | — |
@@ -158,6 +160,21 @@ Filters (kept in `st.session_state` by `filters_row`): continent, role family, e
 The continent filter only chooses which countries are shown; France always stays, so the
 population of France and the comparison group do not change when a continent is chosen.
 Only countries with at least 30 respondents (`MIN_RESPONDENTS`) are drawn.
+
+## 4 quater. Axis 3 - Roles
+
+| Tab | Question | Functions |
+|---|---|---|
+| Families | How do family medians and the France-to-comparison gap differ? | `roles.compare_roles`, `analysis.gap_by_group`, `charts.bars_compare`, `charts.bars_gap` |
+| Salary spread | How wide is the salary distribution in each family? | `roles.salary_boxes_by_family` |
+| Role explorer | What are the median and respondent counts for one detailed role? | `roles.role_table`, `roles.compare_roles`, `charts.bars_compare` |
+| 2025 → 2026 | How did French role-family medians change? | `analysis.evolution(..., "RoleGroup")`, `charts.dumbbell_years` |
+
+Filters (kept in `st.session_state` by `filters_row`): experience and employment status.
+Families and detailed roles show respondent counts; values below 30 respondents are
+marked as less reliable. The 2025 → 2026 view uses harmonised role families and only
+shows families with at least 30 salaries in each year. Exploration: `notebooks/axis_3_roles.ipynb`.
+
 ## 4 quinquies. Axis 5 - Work conditions
 
 Page `views/axis_5_work_conditions.py`, logic in `src/work_conditions.py` (new file: it does not touch the shared files).
