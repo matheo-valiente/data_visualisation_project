@@ -176,13 +176,25 @@ with tabs[2]:
 # 4. Sector
 # ---------------------------------------------------------------------------
 with tabs[3]:
-    st.subheader("Median salary by sector")
     by_sector = analysis.compare_groups({FOCUS_COUNTRY: france, other: others}, "Industry")
     by_sector["Industry"] = by_sector["Industry"].astype(str)
     # Only the sectors with enough salaries in the comparison group; France is lighter when n < 30
     reliable_sectors = by_sector.loc[(by_sector["group"] == other) & by_sector["reliable"], "Industry"]
     by_sector = by_sector[by_sector["Industry"].isin(reliable_sectors)]
     france_sectors = by_sector[(by_sector["group"] == FOCUS_COUNTRY) & by_sector["reliable"]]
+        # Title: best and worst paid sectors in France, among the sectors with enough salaries
+    # ("Other" is not a sector: it is left out of the title)
+    named = france_sectors[france_sectors["Industry"] != "Other"].sort_values("median", ascending=False)
+    if len(named) >= 2:
+        best, worst = named.iloc[0], named.iloc[-1]
+        st.subheader(f"In {FOCUS_COUNTRY}, {best['Industry']} pays the most "
+                     f"({charts.format_euros(best['median'])}) and {worst['Industry']} the least "
+                     f"({charts.format_euros(worst['median'])}) among the reliable sectors")
+    elif len(named) == 1:
+        st.subheader(f"In {FOCUS_COUNTRY}, the median salary in {named.iloc[0]['Industry']} is "
+                     f"{charts.format_euros(named.iloc[0]['median'])}")
+    else:
+        st.subheader("Median salary by sector")
     if by_sector.empty:
         st.info("Not enough salaries with these filters.")
     else:
