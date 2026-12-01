@@ -182,6 +182,8 @@ python -m pytest
   from small companies (1-19) to 10,000+ employees, the median salary rises by +11% in France
   against +32% in the rest of the EU. Fully remote developers earn +54% more than in-person ones
   in France (+44% in the rest of the EU), and freelancers +30% more than employees (+15%).
+  But 65% of the fully remote workers in France have 11+ years of experience, against 39% of the
+  in-person workers: part of the remote premium comes from experience.
   Managers who still code earn +32% more than individual contributors (+27%).
   Only 3 sectors have at least 30 salaries in France: software development pays more (58k €)
   than IT services & consulting (47k €). From 2025 to 2026, the share of fully remote French

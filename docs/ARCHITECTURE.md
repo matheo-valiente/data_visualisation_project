@@ -126,7 +126,7 @@ Page `views/axis_5_work_conditions.py`, logic in `src/work_conditions.py` (new f
 | Tab | Question | Functions |
 |---|---|---|
 | Company size | Does pay rise with the size of the company? | `analysis.compare_groups`, `work_conditions.premium_table`, `charts.bars_compare` |
-| Remote work | Do remote developers earn more? How do people work? | `work_conditions.premium_table`, `analysis.compare_shares`, `charts.bars_compare` |
+| Remote work | Do remote developers earn more, also at equal experience? How do people work? | `work_conditions.premium_table`, `work_conditions.senior_share_by`, `analysis.compare_shares`, `charts.bars_compare`, `charts.lines_compare` |
 | Status | Employed or freelancer, contributor or manager (2026 only) | `work_conditions.premium_table`, `charts.bars_compare` |
 | Sector | Which sectors pay more (2026 only)? | `analysis.compare_groups`, `charts.bars_compare` |
 | 2025 -> 2026 | How did work settings and company sizes of the French respondents change? | `work_conditions.evolution_of_choice`, `charts.dumbbell_years` |
