@@ -18,7 +18,7 @@ The logic is in src/work_conditions.py (no Streamlit there).
 import streamlit as st
 
 from src import analysis, charts, work_conditions as wc
-from src.config import (COLOR_COMPARE, COLOR_FOCUS, CURRENT_YEAR, FOCUS_COUNTRY,
+from src.config import (COLOR_COMPARE, COLOR_CONTEXT, COLOR_FOCUS, CURRENT_YEAR, FOCUS_COUNTRY,
                         MIN_RESPONDENTS, PREVIOUS_YEAR)
 from src.population import (apply_filters, comparison_group, describe_filters, focus_country,
                             label_in_sentence, short_label)
@@ -125,6 +125,30 @@ with tabs[1]:
         show_chart(fig, by_setting, salary_population,
                    note=f"{small_note} {causal_note}", key="work_setting_salary")
 
+    # Is it only experience? Remote workers may simply be more experienced
+    st.markdown(f"**Is it only experience?** Remote and in-person workers in {FOCUS_COUNTRY}")
+    seniors = wc.senior_share_by(france, "WorkSetting", ["Remote", "In-person"]).set_index("answer")
+    if seniors["reliable"].all():
+        st.markdown(f"{seniors.loc['Remote', 'senior_percent']:.0f}% of the fully remote workers have "
+                    f"11 years of experience or more, against {seniors.loc['In-person', 'senior_percent']:.0f}% "
+                    "of the in-person workers: part of the remote premium comes from experience.")
+    by_level = analysis.compare_groups({
+        "Remote": france[france["WorkSetting"] == "Remote"],
+        "In-person": france[france["WorkSetting"] == "In-person"],
+    }, "ExperienceLevel")
+    if by_level.empty:
+        st.info("Not enough salaries with these filters.")
+    else:
+        fig = charts.lines_compare(by_level, "ExperienceLevel",
+                                   group_colors={"Remote": COLOR_FOCUS, "In-person": COLOR_CONTEXT})
+        fig.update_xaxes(title="Years of professional experience")
+        show_chart(fig, by_level,
+                   f"{WHO_PAID}, fully remote or in-person, in {FOCUS_COUNTRY} · {CURRENT_YEAR} · "
+                   f"n = {int(seniors['n'].sum()):,}{filter_suffix}",
+                   note=(f"Empty markers: fewer than {MIN_RESPONDENTS} respondents: the gap at each "
+                         "level is a trend to read with care, not a precise figure."),
+                   key="work_setting_experience")
+
     st.markdown("**How do people work?**")
     shares = analysis.compare_shares({FOCUS_COUNTRY: france_all, other: others_all},
                                      "WorkSetting", multiselect=False)
@@ -163,7 +187,21 @@ with tabs[2]:
         order = ["Individual contributor", "Senior individual contributor",
                  "Manager and contributor", "People manager"]
         by_role = salary_by("ICorPM", order)
-        st.subheader("Individual contributor or manager")
+                # Title: pay gap of the managers over the individual contributors. We take the
+        # "People manager" answer if it has enough salaries in both groups, else the
+        # "Manager and contributor" answer (managers who still code).
+        premium = wc.premium_table(by_role, "ICorPM", "Individual contributor")
+        manager_names = {"People manager": "People managers",
+                         "Manager and contributor": "Managers who still code"}
+        title = "Individual contributor or manager"
+        for answer, name in manager_names.items():
+            managers = premium[(premium["ICorPM"] == answer) & premium["reliable"]]
+            if len(managers) == 2:
+                values = managers.set_index("group")["premium_percent"]
+                title = (f"{name}: {values[FOCUS_COUNTRY]:+.0f}% vs individual contributors in "
+                         f"{FOCUS_COUNTRY}, {values[other]:+.0f}% in {other_text}")
+                break
+        st.subheader(title)
         if by_role.empty:
             st.info("Not enough salaries with these filters.")
         else:
@@ -176,13 +214,25 @@ with tabs[2]:
 # 4. Sector
 # ---------------------------------------------------------------------------
 with tabs[3]:
-    st.subheader("Median salary by sector")
     by_sector = analysis.compare_groups({FOCUS_COUNTRY: france, other: others}, "Industry")
     by_sector["Industry"] = by_sector["Industry"].astype(str)
     # Only the sectors with enough salaries in the comparison group; France is lighter when n < 30
     reliable_sectors = by_sector.loc[(by_sector["group"] == other) & by_sector["reliable"], "Industry"]
     by_sector = by_sector[by_sector["Industry"].isin(reliable_sectors)]
     france_sectors = by_sector[(by_sector["group"] == FOCUS_COUNTRY) & by_sector["reliable"]]
+        # Title: best and worst paid sectors in France, among the sectors with enough salaries
+    # ("Other" is not a sector: it is left out of the title)
+    named = france_sectors[france_sectors["Industry"] != "Other"].sort_values("median", ascending=False)
+    if len(named) >= 2:
+        best, worst = named.iloc[0], named.iloc[-1]
+        st.subheader(f"In {FOCUS_COUNTRY}, {best['Industry']} pays the most "
+                     f"({charts.format_euros(best['median'])}) and {worst['Industry']} the least "
+                     f"({charts.format_euros(worst['median'])}) among the reliable sectors")
+    elif len(named) == 1:
+        st.subheader(f"In {FOCUS_COUNTRY}, the median salary in {named.iloc[0]['Industry']} is "
+                     f"{charts.format_euros(named.iloc[0]['median'])}")
+    else:
+        st.subheader("Median salary by sector")
     if by_sector.empty:
         st.info("Not enough salaries with these filters.")
     else:

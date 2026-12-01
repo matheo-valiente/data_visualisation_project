@@ -89,6 +89,55 @@ Filters of the axis (role family, employment) and the choice of the tab "Age and
 `st.session_state` (`filters_row`, `remembered_radio`). The growth and the gaps only use the levels with
 at least 30 respondents in every group.
 
+## 4 ter. Axis 1 - Geography
+
+Page `views/axis_1_geography.py`, logic in `src/geography.py` (new file: it does not touch the shared files).
+
+| Tab | Question | Functions |
+|---|---|---|
+| Map | Where does France rank, country by country? | `geography.country_table`, `geography.rank_of`, `charts.choropleth` |
+| Ranking | Countries and continents sorted by median salary | `geography.keep_continents`, `charts.bar_ranking`, `geography.continent_table` |
+| Distribution | France vs the comparison group: the whole range, not only the median | `geography.quartile_table`, `geography.box_salaries` |
+| 2025 -> 2026 | How did each country change? | `analysis.evolution(..., "Country")`, `charts.dumbbell_years` |
+
+Filters (kept in `st.session_state` by `filters_row`): continent, role family, employment.
+The continent filter only chooses which countries are shown; France always stays, so the
+population of France and the comparison group do not change when a continent is chosen.
+Only countries with at least 30 respondents (`MIN_RESPONDENTS`) are drawn.
+
+## 4 quater. Axis 3 - Roles
+
+| Tab | Question | Functions |
+|---|---|---|
+| Families | How do family medians and the France-to-comparison gap differ? | `roles.compare_roles`, `analysis.gap_by_group`, `charts.bars_compare`, `charts.bars_gap` |
+| Salary spread | How wide is the salary distribution in each family? | `roles.salary_boxes_by_family` |
+| Role explorer | What are the median and respondent counts for one detailed role? | `roles.role_table`, `roles.compare_roles`, `charts.bars_compare` |
+| 2025 → 2026 | How did French role-family medians change? | `analysis.evolution(..., "RoleGroup")`, `charts.dumbbell_years` |
+
+Filters (kept in `st.session_state` by `filters_row`): experience and employment status.
+Families and detailed roles show respondent counts; values below 30 respondents are
+marked as less reliable. The 2025 → 2026 view uses harmonised role families and only
+shows families with at least 30 salaries in each year. Exploration: `notebooks/axis_3_roles.ipynb`.
+
+## 4 quinquies. Axis 5 - Work conditions
+
+Page `views/axis_5_work_conditions.py`, logic in `src/work_conditions.py` (new file: it does not touch the shared files).
+
+| Tab | Question | Functions |
+|---|---|---|
+| Company size | Does pay rise with the size of the company? | `analysis.compare_groups`, `work_conditions.premium_table`, `charts.bars_compare` |
+| Remote work | Do remote developers earn more, also at equal experience? How do people work? | `work_conditions.premium_table`, `work_conditions.senior_share_by`, `analysis.compare_shares`, `charts.bars_compare`, `charts.lines_compare` |
+| Status | Employed or freelancer, contributor or manager (2026 only) | `work_conditions.premium_table`, `charts.bars_compare` |
+| Sector | Which sectors pay more (2026 only)? | `analysis.compare_groups`, `charts.bars_compare` |
+| 2025 -> 2026 | How did work settings and company sizes of the French respondents change? | `work_conditions.evolution_of_choice`, `charts.dumbbell_years` |
+
+Filters (kept in `st.session_state` by `filters_row`): experience level, role family.
+Salaries use the respondents with a clean salary (`ui.load_paid`); shares use everybody who answered the
+question (`ui.load_survey`): the population is written under each chart. Categories with fewer than 30
+respondents are drawn lighter or hidden. Sector and manager role exist in 2026 only: no comparison with 2025.
+Exploration: `notebooks/axis_5_work_conditions.ipynb`.
+
+
 ## 5. Data flow
 
 ```mermaid
@@ -145,50 +194,3 @@ could give old results. After a change in `src/`, restart the app (or press `C` 
 - Before a merge: `python -m pytest` must pass and the app must start.
   The tests also run on GitHub at each push (tab *Actions*).
 
-## 4 ter. Axis 1 - Geography
-
-Page `views/axis_1_geography.py`, logic in `src/geography.py` (new file: it does not touch the shared files).
-
-| Tab | Question | Functions |
-|---|---|---|
-| Map | Where does France rank, country by country? | `geography.country_table`, `geography.rank_of`, `charts.choropleth` |
-| Ranking | Countries and continents sorted by median salary | `geography.keep_continents`, `charts.bar_ranking`, `geography.continent_table` |
-| Distribution | France vs the comparison group: the whole range, not only the median | `geography.quartile_table`, `geography.box_salaries` |
-| 2025 -> 2026 | How did each country change? | `analysis.evolution(..., "Country")`, `charts.dumbbell_years` |
-
-Filters (kept in `st.session_state` by `filters_row`): continent, role family, employment.
-The continent filter only chooses which countries are shown; France always stays, so the
-population of France and the comparison group do not change when a continent is chosen.
-Only countries with at least 30 respondents (`MIN_RESPONDENTS`) are drawn.
-
-## 4 quater. Axis 3 - Roles
-
-| Tab | Question | Functions |
-|---|---|---|
-| Families | How do family medians and the France-to-comparison gap differ? | `roles.compare_roles`, `analysis.gap_by_group`, `charts.bars_compare`, `charts.bars_gap` |
-| Salary spread | How wide is the salary distribution in each family? | `roles.salary_boxes_by_family` |
-| Role explorer | What are the median and respondent counts for one detailed role? | `roles.role_table`, `roles.compare_roles`, `charts.bars_compare` |
-| 2025 → 2026 | How did French role-family medians change? | `analysis.evolution(..., "RoleGroup")`, `charts.dumbbell_years` |
-
-Filters (kept in `st.session_state` by `filters_row`): experience and employment status.
-Families and detailed roles show respondent counts; values below 30 respondents are
-marked as less reliable. The 2025 → 2026 view uses harmonised role families and only
-shows families with at least 30 salaries in each year. Exploration: `notebooks/axis_3_roles.ipynb`.
-
-## 4 quinquies. Axis 5 - Work conditions
-
-Page `views/axis_5_work_conditions.py`, logic in `src/work_conditions.py` (new file: it does not touch the shared files).
-
-| Tab | Question | Functions |
-|---|---|---|
-| Company size | Does pay rise with the size of the company? | `analysis.compare_groups`, `work_conditions.premium_table`, `charts.bars_compare` |
-| Remote work | Do remote developers earn more? How do people work? | `work_conditions.premium_table`, `analysis.compare_shares`, `charts.bars_compare` |
-| Status | Employed or freelancer, contributor or manager (2026 only) | `work_conditions.premium_table`, `charts.bars_compare` |
-| Sector | Which sectors pay more (2026 only)? | `analysis.compare_groups`, `charts.bars_compare` |
-| 2025 -> 2026 | How did work settings and company sizes of the French respondents change? | `work_conditions.evolution_of_choice`, `charts.dumbbell_years` |
-
-Filters (kept in `st.session_state` by `filters_row`): experience level, role family.
-Salaries use the respondents with a clean salary (`ui.load_paid`); shares use everybody who answered the
-question (`ui.load_survey`): the population is written under each chart. Categories with fewer than 30
-respondents are drawn lighter or hidden. Sector and manager role exist in 2026 only: no comparison with 2025.
-Exploration: `notebooks/axis_5_work_conditions.ipynb`.

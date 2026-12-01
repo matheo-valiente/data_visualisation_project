@@ -15,6 +15,7 @@ ORG_SIZE_ORDER = ["Just me", "1-19", "20-99", "100-499", "500-999", "1,000-4,999
                   "5,000-9,999", "10,000+"]
 WORK_SETTING_ORDER = ["In-person", "Hybrid, mostly in-person", "Hybrid, mostly remote",
                       "Free choice", "Remote"]
+SENIOR_LEVELS = ["11-20 years", "20+ years"]
 
 
 def only_reliable_categories(table, category, group):
@@ -60,6 +61,21 @@ def share_of(df, column, answer):
     if answered.empty:
         return None
     return (answered.astype(str) == answer).mean() * 100
+
+
+def senior_share_by(df, column, answers):
+    """
+    Share (in %) of experienced respondents (11 years or more) for each answer of a question.
+    Example: are the remote workers more experienced than the in-person workers?
+    Columns: answer, n, senior_percent, reliable.
+    """
+    rows = []
+    for answer in answers:
+        levels = df.loc[df[column].astype(str) == answer, "ExperienceLevel"].dropna()
+        share = levels.isin(SENIOR_LEVELS).mean() * 100 if len(levels) > 0 else None
+        rows.append({"answer": answer, "n": len(levels), "senior_percent": share,
+                     "reliable": len(levels) >= MIN_RESPONDENTS})
+    return pd.DataFrame(rows)
 
 
 def evolution_of_choice(series_old, series_new, old_year, new_year, order):

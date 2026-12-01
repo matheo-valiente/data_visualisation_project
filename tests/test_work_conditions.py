@@ -59,9 +59,33 @@ def test_evolution_of_choice():
     assert table.loc["Remote", "change_points"] == 25
     assert not table.loc["Remote", "reliable"]                # 4 answers only
 
+def test_evolution_of_choice_when_nobody_answered_one_year():
+    # Nobody answered in 2025 (for example with very narrow filters): no crash,
+    # n = 0, share 0% in 2025, and the rows are marked as not reliable
+    old = pd.Series([None, None])
+    new = pd.Series(["Remote", "In-person"])
+    table = wc.evolution_of_choice(old, new, 2025, 2026, ["In-person", "Remote"]).set_index("answer")
+    assert (table["n_2025"] == 0).all()
+    assert (table["percent_2025"] == 0).all()
+    assert table.loc["Remote", "percent_2026"] == 50
+    assert not table["reliable"].any()
 
 def test_premium_table_keeps_its_columns_when_empty():
     # The reference answer is missing: the table is empty but still has its columns
     premium = wc.premium_table(make_by_setting(), "WorkSetting", "Not an answer")
     assert premium.empty
     assert {"WorkSetting", "reliable"} <= set(premium.columns)
+
+
+def test_senior_share_by():
+    df = pd.DataFrame({
+        "WorkSetting": ["Remote", "Remote", "Remote", "Remote", "In-person", "In-person"],
+        "ExperienceLevel": ["20+ years", "11-20 years", "3-5 years", None, "0-2 years", "11-20 years"],
+    })
+    table = wc.senior_share_by(df, "WorkSetting", ["Remote", "In-person", "Free choice"]).set_index("answer")
+    assert table.loc["Remote", "n"] == 3                      # the missing level is not counted
+    assert table.loc["Remote", "senior_percent"] == 2 / 3 * 100
+    assert table.loc["In-person", "senior_percent"] == 50
+    assert table.loc["Free choice", "n"] == 0                 # nobody: no share, no crash
+    assert pd.isna(table.loc["Free choice", "senior_percent"])
+    assert not table["reliable"].any()
