@@ -97,3 +97,38 @@ def test_evolution_of_shares_uses_only_common_answers():
     assert table.loc["Python", "percent_2025"] == 100
     assert table.loc["Python", "percent_2026"] == 75
     assert table.loc["Python", "change_points"] == -25
+
+
+def make_levels():
+    """Median salary by experience level for two groups (A has few people at the last level)."""
+    return pd.DataFrame({
+        "group": ["A", "A", "A", "B", "B", "B"],
+        "Level": ["junior", "mid", "senior"] * 2,
+        "n": [50, 50, 10, 100, 100, 100],
+        "median": [40_000, 50_000, 90_000, 50_000, 60_000, 70_000],
+        "q1": [0] * 6,
+        "q3": [0] * 6,
+        "reliable": [True, True, False, True, True, True],
+    })
+
+
+def test_gap_by_group_level_by_level():
+    gaps = analysis.gap_by_group(make_levels(), "Level", "A", "B").set_index("Level")
+    assert round(gaps.loc["junior", "gap_percent"], 6) == -20
+    assert round(gaps.loc["senior", "gap_percent"], 6) == round((90 / 70 - 1) * 100, 6)
+    assert gaps.loc["senior", "n"] == 10                # smallest of the two groups
+    assert not gaps.loc["senior", "reliable"]           # A has too few people
+    assert gaps.loc["mid", "reliable"]
+
+
+def test_salary_growth_uses_levels_reliable_in_every_group():
+    growth = analysis.salary_growth(make_levels(), "Level").set_index("group")
+    # "senior" is not reliable for A: the growth stops at "mid" for both groups
+    assert (growth["end"] == "mid").all()
+    assert growth.loc["A", "multiple"] == 50_000 / 40_000
+    assert growth.loc["B", "multiple"] == 60_000 / 50_000
+
+
+def test_salary_growth_is_empty_without_two_reliable_levels():
+    table = make_levels().assign(reliable=False)
+    assert analysis.salary_growth(table, "Level").empty

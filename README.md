@@ -69,11 +69,11 @@ docs/               architecture, data cleaning, harmonisation
 
 | Axis | Question | Branch | Owner |
 |---|---|---|---|
-| 1. Geography | Where does France stand compared with other countries and continents? | `axis-1` | _ArthurSoupiron_ |
-| 2. Experience | How do salaries grow with experience, and is the gap the same at every stage? | `axis-2` | _to complete_ |
+| 1. Geography | Where does France stand compared with other countries and continents? | `axis-1` | ArthurSoupiron |
+| 2. Experience | How do salaries grow with experience, and is the gap the same at every stage? | `axis-2` | Simonwaa |
 | 3. Roles | Which jobs pay best in France, compared with the rest of Europe? | `axis-3` | _to complete_ |
 | 4. Skills and AI | Which technologies and AI practices are linked to higher salaries? | `axis-4` | matheo-valiente |
-| 5. Work conditions | Do company size, sector, remote work and freelancing change the pay? | `axis-5` | _to complete_ |
+| 5. Work conditions | Do company size, sector, remote work and freelancing change the pay? | `axis-5` | to complete _ |
 
 ## Work as a group
 
@@ -138,6 +138,20 @@ python -m pytest
 - Axes 1, 2, 3 and 5: one member each, on branches `axis-1`, `axis-2`, `axis-3`, `axis-5`.
 - Deploy on Streamlit Community Cloud (see above).
 - Prepare the 5-minute demo: main dashboard and message, then one axis live.
+
+### Monday 1 December 2026 - axis 2
+
+**Axis 2 - Experience** (branch `axis-2`)
+- 4 views: salary curve by experience level, gap with the comparison group at every level,
+  salary by age and by diploma, and 2025 → 2026 by experience level (salaries in France and gap of each level).
+- Filters of the axis: role family, employed / freelancer.
+- New shared functions: `analysis.gap_by_group`, `analysis.salary_growth`,
+  `analysis.levels_reliable_everywhere`, `charts.bars_gap` (with tests).
+- Findings (France vs rest of the EU, 2026): from 3-5 to 20+ years of experience, the median salary
+  is multiplied by 1.88 in France (40k € → 75k €) and by 1.61 in the rest of the EU (48.6k € → 78k €).
+  The gap is about -16% to -18% from 3 to 20 years, then almost closes after 20 years (-4%).
+  It widened at every reliable level since 2025, the most for 3-5 years (-5% → -18%).
+  Few French respondents have 0-2 years of experience (24 salaries): this level is not reliable.
 
 ## Rigour
 

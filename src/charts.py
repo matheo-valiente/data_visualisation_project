@@ -148,7 +148,13 @@ def lines_compare(table, x, value="median", group_colors=None, value_label="Medi
             hovertemplate=(f"<b>{group}</b> · %{{x}}<br>{value_label}: %{{y:,.0f}} €"
                            "<br>n = %{customdata[0]:,}<extra></extra>"),
         ))
-    fig.update_xaxes(title=None, type="category")
+    if hasattr(table[x], "cat"):
+        order = [str(c) for c in table[x].cat.categories]
+    else:
+        order = list(dict.fromkeys(table[x].astype(str)))
+    present = set(table[x].astype(str))
+    fig.update_xaxes(title=None, type="category", categoryorder="array",
+                     categoryarray=[c for c in order if c in present])
     fig.update_yaxes(title=f"{value_label} (€ per year)", rangemode="tozero")
     fig.update_layout(hovermode="x unified")
     return apply_style(fig)
@@ -221,3 +227,29 @@ def choropleth(table, value="median", value_label="Median salary"):
                     projection_rotation=dict(lon=10), showland=True, landcolor="#e4e3df",
                     lataxis_range=[-58, 85], bgcolor="rgba(0,0,0,0)")
     return apply_style(fig, height=450)
+
+
+def bars_gap(table, category, value="gap_percent", color=COLOR_FOCUS, value_label="Gap"):
+    """
+    Vertical bars of a gap in % (for example France vs the EU) along an ordered
+    category (for example the experience level), with the value written on each bar.
+    table comes from analysis.gap_by_group. Bars with fewer than 30 respondents
+    in one of the two groups are lighter. Negative bars go down from 0.
+    """
+    reliable = table["reliable"] if "reliable" in table else [True] * len(table)
+    fig = go.Figure(go.Bar(
+        x=table[category].astype(str),
+        y=table[value],
+        marker=dict(color=color, cornerradius=4, opacity=[1 if ok else 0.4 for ok in reliable]),
+        text=[f"{gap:+.0f}%" for gap in table[value]],
+        textposition="outside",
+        customdata=table[["n"]],
+        hovertemplate=(f"<b>%{{x}}</b><br>{value_label}: %{{y:+.1f}}%"
+                       "<br>n = %{customdata[0]:,} (smallest of the two groups)<extra></extra>"),
+    ))
+    fig.add_hline(y=0, line_color=FONT_COLOR, line_width=1)
+    low, high = min(0, table[value].min()), max(0, table[value].max())
+    margin = (high - low) * 0.2 + 1
+    fig.update_xaxes(title=None, type="category")
+    fig.update_yaxes(title=f"{value_label} (%)", range=[low - margin, high + margin])
+    return apply_style(fig)
